@@ -3,4 +3,7 @@ language: python
 appmap_dir: tmp/appmap
 packages:
 - path: ReversingLabs
-- path: tests
+# Only the analysis tests and the fake appliance: recording the older test
+# classes trips the agent on their @classmethod setup_class (appmap 4.0.0).
+- path: tests.fake_a1000
+- path: tests.test_a1000_scenarios
