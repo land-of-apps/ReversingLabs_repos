@@ -1,0 +1,6 @@
+name: rl-mcp-community
+language: python
+appmap_dir: tmp/appmap
+packages:
+- path: src
+- path: tests
