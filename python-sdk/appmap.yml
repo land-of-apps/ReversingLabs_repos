@@ -1,0 +1,6 @@
+name: reversinglabs-sdk-py3
+language: python
+appmap_dir: tmp/appmap
+packages:
+- path: ReversingLabs
+- path: tests
