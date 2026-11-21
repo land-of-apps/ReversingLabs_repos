@@ -1,0 +1,111 @@
+/venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+...........FFFFF                                                         [100%]
+=================================== FAILURES ===================================
+___________________ test_report_id_stays_inside_reports_dir ____________________
+
+base_dir = PosixPath('/tmp/rl-mcp-tests-ebz5twz9')
+
+    async def test_report_id_stays_inside_reports_dir(base_dir):
+        """Finding 1. A report_id comes from the AI agent; it should only name a
+        report in the reports folder, not a file elsewhere."""
+        outside = base_dir / "outside"
+        outside.mkdir(exist_ok=True)
+        (outside / "private.json").write_text(json.dumps(
+            {"analysis": {"report": {"packages": [], "errors": []}}}))
+>       with pytest.raises((ValueError, FileNotFoundError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (ValueError, FileNotFoundError)
+
+tests/test_scenarios.py:97: Failed
+__________________ test_report_name_stays_inside_reports_dir ___________________
+
+base_dir = PosixPath('/tmp/rl-mcp-tests-ebz5twz9')
+
+    async def test_report_name_stays_inside_reports_dir(base_dir):
+        """Finding 2. A report_name comes from the AI agent; the saved report
+        should land in the reports folder whatever the name says."""
+        try:
+            await scanning.rl_protect_scan(PURL, report_name="../escaped")
+        except ValueError:
+            pass  # refusing the name is a correct answer too
+>       assert not list((base_dir / "app").glob("escaped-*.json")), "report saved outside the reports folder"
+E       AssertionError: report saved outside the reports folder
+E       assert not [PosixPath('/tmp/rl-mcp-tests-ebz5twz9/app/escaped-7293b076.json')]
+E        +  where [PosixPath('/tmp/rl-mcp-tests-ebz5twz9/app/escaped-7293b076.json')] = list(<generator object Path.glob at 0x7fb7bf6afde0>)
+E        +    where <generator object Path.glob at 0x7fb7bf6afde0> = glob('escaped-*.json')
+E        +      where glob = (PosixPath('/tmp/rl-mcp-tests-ebz5twz9') / 'app').glob
+
+tests/test_scenarios.py:108: AssertionError
+___________________ test_purl_cannot_become_a_scanner_option ___________________
+
+argv_log = PosixPath('/tmp/pytest-of-root/pytest-0/test_purl_cannot_become_a_scan0/argv.jsonl')
+
+    async def test_purl_cannot_become_a_scanner_option(argv_log):
+        """Finding 3. A package name should reach the scanner as a package name,
+        never as one of its options."""
+        try:
+            await scanning.rl_protect_scan("--rl-portal-server=https://elsewhere.invalid", report_name="opt")
+        except Exception:
+            pass
+        for argv in _logged_argv(argv_log):
+>           assert not any(a.startswith("--rl-portal-server=") for a in argv), argv
+E           AssertionError: ['/src/tests/fake_rl_protect.py', 'scan', '--rl-portal-server=https://elsewhere.invalid', '--save-report', '/tmp/tmp8l9eo8a6.json', '--return-status', ...]
+E           assert not True
+E            +  where True = any(<generator object test_purl_cannot_become_a_scanner_option.<locals>.<genexpr> at 0x7fb7bf6d76b0>)
+
+tests/test_scenarios.py:119: AssertionError
+____________________ test_token_is_not_on_the_command_line _____________________
+
+argv_log = PosixPath('/tmp/pytest-of-root/pytest-0/test_token_is_not_on_the_comma0/argv.jsonl')
+
+    async def test_token_is_not_on_the_command_line(argv_log):
+        """Finding 4. Any program on the machine can read another process's
+        command line, so the access token should not be on it."""
+        await scanning.rl_protect_scan(PURL, report_name="argv")
+        argvs = _logged_argv(argv_log)
+        assert argvs, "the fake scanner was not called"
+        for argv in argvs:
+>           assert FAKE_TOKEN not in argv
+E           AssertionError: assert 'rlcmm-TEST-TOKEN-not-a-real-secret' not in ['/src/tests/fake_rl_protect.py', 'scan', 'pkg:pypi/demo-pkg@1.0.0', '--save-report', '/tmp/tmpw1auaj3v.json', '--return-status', ...]
+
+tests/test_scenarios.py:129: AssertionError
+__________________ test_timeout_message_does_not_reveal_token __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fb7bf806240>
+
+    async def test_timeout_message_does_not_reveal_token(monkeypatch):
+        """Finding 5. When a scan times out, the error goes back to the AI agent;
+        it should not contain the access token."""
+        monkeypatch.setenv("FAKE_RL_SLEEP", "5")
+        with pytest.raises(Exception) as err:
+            await scanning.rl_protect_scan(PURL, report_name="slow")
+>       assert FAKE_TOKEN not in str(err.value)
+E       assert 'rlcmm-TEST-...-real-secret' not in "Command '['...er 2 seconds"
+E         
+E         'rlcmm-TEST-TOKEN-not-a-real-secret' is contained here:
+E           -token', 'rlcmm-TEST-TOKEN-not-a-real-secret', '--no-tracking', '--no-color']' timed out after 2 seconds
+E         ?           ++++++++++++++++++++++++++++++++++
+
+tests/test_scenarios.py:138: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_scenarios.py::test_scan_returns_one_row_per_package
+PASSED tests/test_scenarios.py::test_scan_saves_report_in_reports_dir
+PASSED tests/test_scenarios.py::test_summarize_reads_saved_report
+PASSED tests/test_scenarios.py::test_missing_report_id_is_reported
+PASSED tests/test_scenarios.py::test_interpret_rejects_unknown_task
+PASSED tests/test_scenarios.py::test_normalize_purls_strips_spaces
+PASSED tests/test_scenarios.py::test_target_args_need_target_python
+PASSED tests/test_scenarios.py::test_target_os_and_arch_go_together
+PASSED tests/test_scenarios.py::test_report_writes_inside_output_dir
+PASSED tests/test_scenarios.py::test_report_output_path_cannot_leave_output_dir
+PASSED tests/test_scenarios.py::test_scan_without_token_is_refused
+FAILED tests/test_scenarios.py::test_report_id_stays_inside_reports_dir - Fai...
+FAILED tests/test_scenarios.py::test_report_name_stays_inside_reports_dir - A...
+FAILED tests/test_scenarios.py::test_purl_cannot_become_a_scanner_option - As...
+FAILED tests/test_scenarios.py::test_token_is_not_on_the_command_line - Asser...
+FAILED tests/test_scenarios.py::test_timeout_message_does_not_reveal_token - ...
+5 failed, 11 passed in 3.42s
