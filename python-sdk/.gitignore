@@ -1,0 +1,13 @@
+build/
+dist/
+__pycache__/
+*.egg*
+*.py[cod]
+
+.vscode/
+.DS_Store
+
+*.pyc
+.pytest_cache
+.coverage
+.idea
