@@ -10,6 +10,7 @@ import json
 import requests
 import time
 
+from ReversingLabs.SDK.helper import is_same_origin
 from ReversingLabs.SDK.helper import DEFAULT_USER_AGENT, RESPONSE_CODE_ERROR_MAP, \
     RequestTimeoutError, WrongInputError
 
@@ -192,6 +193,9 @@ class TitaniumScale(object):
         """
         if not isinstance(task_url, str):
             raise WrongInputError("task_url must be string.")
+
+        if not is_same_origin(task_url, self._host):
+            raise WrongInputError(f"task_url points to another server: {task_url}")
 
         if full_report not in (True, False):
             raise WrongInputError("full_report parameter must be boolean.")

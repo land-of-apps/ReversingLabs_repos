@@ -202,3 +202,16 @@ def deprecated_args(dpr_args: list):
         return wrapper
 
     return decorator
+
+def is_same_origin(url, base_url):
+    """True when url has the same scheme, host and port as base_url.
+
+    Used before following a URL that came in a reply (a "next" page link or a
+    task URL), so the client's credentials only go to the server it was
+    created for.
+    """
+    from urllib.parse import urlsplit
+    a, b = urlsplit(url), urlsplit(base_url)
+    if not a.scheme and not a.netloc:
+        return True  # a relative URL stays on the same server
+    return (a.scheme, a.hostname, a.port) == (b.scheme, b.hostname, b.port)

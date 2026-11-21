@@ -643,12 +643,15 @@ class SpectraAssureClient(object):
         else:
             raise WrongInputError(f"The file parameter must either be {str}, {bytes} or {io.IOBase} type.")
 
-        self._headers["Content-Disposition"] = f"attachment; filename={filename}"
-        self._headers["Content-Type"] = "application/octet-stream"
+        # Upload headers belong to this request only: added to a copy, they
+        # do not carry over to later status and report requests.
+        headers = dict(self._headers)
+        headers["Content-Disposition"] = f"attachment; filename={filename}"
+        headers["Content-Type"] = "application/octet-stream"
 
         response = requests.post(
             url=url,
-            headers=self._headers,
+            headers=headers,
             data=file_handle,
             verify=self._verify
         )

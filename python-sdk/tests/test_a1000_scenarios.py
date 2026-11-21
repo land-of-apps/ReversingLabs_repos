@@ -93,14 +93,15 @@ def test_token_stays_with_the_appliance(appliance, other_host):
 def test_silent_appliance_does_not_hang_a_request(appliance):
     """Finding 3. A request to an appliance that never answers should time out."""
     appliance.set(silent=True)
-    assert _finishes(lambda: _client(appliance).get_yara_repositories(page_number=1)), \
+    assert A1000(host=appliance.url, token=TOKEN)._timeout is not None, "no time limit by default"
+    assert _finishes(lambda: _client(appliance, timeout=2).get_yara_repositories(page_number=1)), \
         f"get_yara_repositories was still waiting after {WAIT}s"
 
 
 def test_silent_appliance_does_not_hang_login(appliance):
     """Finding 4. Logging in with a username and password should time out too."""
     appliance.set(silent=True)
-    assert _finishes(lambda: A1000(host=appliance.url, username="analyst", password="pw")), \
+    assert _finishes(lambda: A1000(host=appliance.url, username="analyst", password="pw", timeout=2)), \
         f"login was still waiting after {WAIT}s"
 
 

@@ -89,7 +89,8 @@ class TestA1000:
 			params={"status": "MALICIOUS"},
 			json=None,
 			data={"hash_values": [SHA1, SHA1]},
-			files=None
+			files=None,
+			timeout=60
 		)
 
 	def test_url_status(self, requests_mock):
@@ -101,7 +102,8 @@ class TestA1000:
 		requests_mock.Session.return_value.get.assert_called_with(
 			url=expected_url,
 			headers=self.headers,
-			params=None
+			params=None,
+			timeout=60
 		)
 
 	def test_url_report(self, requests_mock):
@@ -121,7 +123,8 @@ class TestA1000:
 		requests_mock.Session.return_value.get.assert_called_with(
 			url=expected_url,
 			headers=self.headers,
-			params=None
+			params=None,
+			timeout=60
 		)
 
 	def test_wrong_id(self, requests_mock):
@@ -139,7 +142,8 @@ class TestA1000:
 		requests_mock.Session.return_value.get.assert_called_with(
 			url=expected_url,
 			headers=self.headers,
-			params=None
+			params=None,
+			timeout=60
 		)
 
 	def test_reanalyze(self, requests_mock):
@@ -162,7 +166,8 @@ class TestA1000:
 			params=None,
 			json=None,
 			data=data,
-			files=None
+			files=None,
+			timeout=60
 		)
 
 	def test_extracted_files(self, requests_mock):
@@ -173,7 +178,8 @@ class TestA1000:
 		requests_mock.Session.return_value.get.assert_called_with(
 			url=f"{self.host}/api/samples/v2/{SHA1}/extracted-files/",
 			headers=self.headers,
-			params=None
+			params=None,
+			timeout=60
 		)
 
 	def test_download_extracted(self, requests_mock):
@@ -184,7 +190,8 @@ class TestA1000:
 		requests_mock.Session.return_value.get.assert_called_with(
 			url=f"{self.host}/api/samples/{SHA1}/unpacked/",
 			headers=self.headers,
-			params=None
+			params=None,
+			timeout=60
 		)
 
 	def test_delete_file(self, requests_mock):
@@ -200,7 +207,8 @@ class TestA1000:
 			params=None,
 			json=None,
 			data=data,
-			files=None
+			files=None,
+			timeout=60
 		)
 
 	def test_pdf_report(self, requests_mock):
@@ -211,7 +219,8 @@ class TestA1000:
 		requests_mock.Session.return_value.get.assert_called_with(
 			url=f"{self.host}/api/pdf/{SHA1}/create",
 			headers=self.headers,
-			params=None
+			params=None,
+			timeout=60
 		)
 
 	def test_ticore_report(self, requests_mock):
@@ -224,7 +233,8 @@ class TestA1000:
 		requests_mock.Session.return_value.get.assert_called_with(
 			url=expected_url,
 			headers=self.headers,
-			params=None
+			params=None,
+			timeout=60
 		)
 
 	def test_dynamic_report(self, requests_mock):
@@ -237,7 +247,8 @@ class TestA1000:
 		requests_mock.Session.return_value.get.assert_called_with(
 			url=expected_url,
 			headers=self.headers,
-			params=None
+			params=None,
+			timeout=60
 		)
 
 	def test_wrong_dynamic_params(self, requests_mock):
@@ -264,7 +275,8 @@ class TestA1000:
 			params=None,
 			json=None,
 			data=data,
-			files=None
+			files=None,
+			timeout=60
 		)
 
 	def test_user_tags(self, requests_mock):
@@ -282,7 +294,8 @@ class TestA1000:
 			params=None,
 			json=post_json,
 			data=None,
-			files=None
+			files=None,
+			timeout=60
 		)
 
 	def test_yara(self, requests_mock):
@@ -295,7 +308,8 @@ class TestA1000:
 		requests_mock.Session.return_value.get.assert_called_with(
 			url=expected_url,
 			headers=self.headers,
-			params=None
+			params=None,
+			timeout=60
 		)
 
 	def test_enable_yara(self, requests_mock):
@@ -321,7 +335,8 @@ class TestA1000:
 			params=None,
 			json=None,
 			data=data,
-			files=None
+			files=None,
+			timeout=60
 		)
 
 	def test_start_yara_retro(self, requests_mock):
@@ -335,7 +350,8 @@ class TestA1000:
 			params=None,
 			json=None,
 			data={"operation": "START"},
-			files=None
+			files=None,
+			timeout=60
 		)
 
 	def test_yara_retro_status(self, requests_mock):
@@ -361,7 +377,8 @@ class TestA1000:
 			params=None,
 			json=post_json,
 			data=None,
-			files=None
+			files=None,
+			timeout=60
 		)
 
 	def test_list_containers(self, requests_mock):
@@ -377,7 +394,8 @@ class TestA1000:
 			params=None,
 			json=None,
 			data=data,
-			files=None
+			files=None,
+			timeout=60
 		)
 
 	def test_domain_report(self, requests_mock):
@@ -392,7 +410,8 @@ class TestA1000:
 		requests_mock.Session.return_value.get.assert_called_with(
 			url=expected_url,
 			headers=self.headers,
-			params=None
+			params=None,
+			timeout=60
 		)
 
 	def test_ip_to_domain(self, requests_mock):
@@ -410,7 +429,8 @@ class TestA1000:
 		requests_mock.Session.return_value.get.assert_called_with(
 			url=expected_url,
 			headers=self.headers,
-			params=params
+			params=params,
+			timeout=60
 		)
 
 	def test_files_from_ip(self, requests_mock):

@@ -12,6 +12,7 @@ import time
 from urllib import parse
 import json
 
+from ReversingLabs.SDK.helper import is_same_origin
 from ReversingLabs.SDK.helper import ADVANCED_SEARCH_SORTING_CRITERIA, DEFAULT_USER_AGENT, RESPONSE_CODE_ERROR_MAP, \
     MD5, SHA1, SHA256, SHA512, \
     RequestTimeoutError, WrongInputError, \
@@ -92,9 +93,12 @@ class A1000(object):
 
     def __init__(self, host, username=None, password=None, token=None, fields_v2=__FIELDS_V2,
                  ticore_fields=__TITANIUM_CORE_FIELDS, wait_time_seconds=2, retries=10, verify=True, proxies=None,
-                 user_agent=DEFAULT_USER_AGENT):
+                 user_agent=DEFAULT_USER_AGENT, timeout=60):
 
         self._host = self.__validate_host(host)
+        # Seconds to wait for the appliance on each request (a number, or a
+        # (connect, read) pair, as in requests); None waits forever.
+        self._timeout = timeout
         self._url = "{host}{{endpoint}}".format(host=self._host)
         self._verify = verify
         self._user_agent = user_agent
@@ -1817,7 +1821,7 @@ class A1000(object):
         )
 
         results = response.json().get("results", [])
-        results_list.append(results)
+        results_list.extend(results)
 
         if max_results and len(results_list) >= max_results:
             return results_list[:max_results]
@@ -1825,10 +1829,13 @@ class A1000(object):
         next_page_url = response.json().get("next")
 
         while next_page_url:
+            if not is_same_origin(next_page_url, self._host):
+                raise ValueError(f"The next page link points to another server: {next_page_url}")
             response = self.__get_request(url=next_page_url)
+            self.__raise_on_error(response)
 
             results = response.json().get("results", [])
-            results_list.append(results)
+            results_list.extend(results)
 
             next_page_url = response.json().get("next")
 
@@ -2492,7 +2499,8 @@ class A1000(object):
             url=self._host + self.__TOKEN_ENDPOINT,
             data=credentials,
             verify=self._verify,
-            proxies=self._proxies
+            proxies=self._proxies,
+            timeout=self._timeout
         )
 
         self.__raise_on_error(response)
@@ -2678,7 +2686,8 @@ class A1000(object):
         return self._session.get(
             url=url,
             params=params,
-            headers=self._headers
+            headers=self._headers,
+            timeout=self._timeout
         )
 
     def __post_request(self, url, post_json=None, files=None, data=None, params=None):
@@ -2700,7 +2709,8 @@ class A1000(object):
             files=files,
             data=data,
             params=params,
-            headers=self._headers
+            headers=self._headers,
+            timeout=self._timeout
         )
 
     def __delete_request(self, url, json_body=None, params=None):
