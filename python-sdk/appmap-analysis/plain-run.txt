@@ -1,0 +1,226 @@
+.................................FFFFF.................................. [ 50%]
+.......................................................................  [100%]
+=================================== FAILURES ===================================
+_______________________ test_failed_page_raises_an_error _______________________
+
+appliance = <tests.fake_a1000.FakeA1000 object at 0x7f5f09463f50>
+
+    def test_failed_page_raises_an_error(appliance):
+        """Finding 1. If the second page fails, the caller should get an error,
+        not a shorter list that looks complete."""
+        appliance.set(fail_page_2=True)
+>       with pytest.raises(Exception):
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Exception
+
+tests/test_a1000_scenarios.py:78: Failed
+_____________________ test_token_stays_with_the_appliance ______________________
+
+appliance = <tests.fake_a1000.FakeA1000 object at 0x7f5f0925ee70>
+other_host = <tests.fake_a1000.FakeA1000 object at 0x7f5f0925ef60>
+
+    def test_token_stays_with_the_appliance(appliance, other_host):
+        """Finding 2. The login token should only go to the appliance the client
+        was created for, even if a "next" link names another server."""
+        appliance.set(next_base=other_host.url)
+        try:
+            _client(appliance).get_yara_repositories_aggregated()
+        except Exception:
+            pass
+>       assert [r["authorization"] for r in other_host.requests if r["authorization"]] == []
+E       AssertionError: assert ['Token test-...-real-secret'] == []
+E         
+E         Left contains one more item: 'Token test-token-not-a-real-secret'
+E         Use -v to get more diff
+
+tests/test_a1000_scenarios.py:90: AssertionError
+________________ test_silent_appliance_does_not_hang_a_request _________________
+
+appliance = <tests.fake_a1000.FakeA1000 object at 0x7f5f0925d040>
+
+    def test_silent_appliance_does_not_hang_a_request(appliance):
+        """Finding 3. A request to an appliance that never answers should time out."""
+        appliance.set(silent=True)
+>       assert _finishes(lambda: _client(appliance).get_yara_repositories(page_number=1)), \
+            f"get_yara_repositories was still waiting after {WAIT}s"
+E       AssertionError: get_yara_repositories was still waiting after 5s
+E       assert False
+E        +  where False = _finishes(<function test_silent_appliance_does_not_hang_a_request.<locals>.<lambda> at 0x7f5f0902d940>)
+
+tests/test_a1000_scenarios.py:96: AssertionError
+__________________ test_silent_appliance_does_not_hang_login ___________________
+
+appliance = <tests.fake_a1000.FakeA1000 object at 0x7f5f08cfd160>
+
+    def test_silent_appliance_does_not_hang_login(appliance):
+        """Finding 4. Logging in with a username and password should time out too."""
+        appliance.set(silent=True)
+>       assert _finishes(lambda: A1000(host=appliance.url, username="analyst", password="pw")), \
+            f"login was still waiting after {WAIT}s"
+E       AssertionError: login was still waiting after 5s
+E       assert False
+E        +  where False = _finishes(<function test_silent_appliance_does_not_hang_login.<locals>.<lambda> at 0x7f5f0902c540>)
+
+tests/test_a1000_scenarios.py:103: AssertionError
+___________ test_aggregated_repositories_is_one_list_of_repositories ___________
+
+appliance = <tests.fake_a1000.FakeA1000 object at 0x7f5f0925e4b0>
+
+    def test_aggregated_repositories_is_one_list_of_repositories(appliance):
+        """Finding 5. The aggregated call should return the repositories, not one
+        list per page, and max_results should count repositories."""
+        client = _client(appliance)
+>       assert client.get_yara_repositories_aggregated() == REPOS_PAGE_1 + REPOS_PAGE_2
+E       AssertionError: assert [[{'id': 1, '...': 'repo-e'}]] == [{'id': 1, 'n...e': 'repo-e'}]
+E         
+E         At index 0 diff: [{'id': 1, 'name': 'repo-a'}, {'id': 2, 'name': 'repo-b'}, {'id': 3, 'name': 'repo-c'}] != {'id': 1, 'name': 'repo-a'}
+E         Right contains 3 more items, first extra item: {'id': 3, 'name': 'repo-c'}
+E         Use -v to get more diff
+
+tests/test_a1000_scenarios.py:111: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_a1000.py::test_classifications
+PASSED tests/test_a1000.py::test_available_platforms
+PASSED tests/test_a1000.py::test_a1000_object
+PASSED tests/test_a1000.py::TestA1000::test_file_status
+PASSED tests/test_a1000.py::TestA1000::test_url_status
+PASSED tests/test_a1000.py::TestA1000::test_url_report
+PASSED tests/test_a1000.py::TestA1000::test_detailed_report
+PASSED tests/test_a1000.py::TestA1000::test_download_sample
+PASSED tests/test_a1000.py::TestA1000::test_wrong_id
+PASSED tests/test_a1000.py::TestA1000::test_classification
+PASSED tests/test_a1000.py::TestA1000::test_reanalyze
+PASSED tests/test_a1000.py::TestA1000::test_extracted_files
+PASSED tests/test_a1000.py::TestA1000::test_download_extracted
+PASSED tests/test_a1000.py::TestA1000::test_delete_file
+PASSED tests/test_a1000.py::TestA1000::test_pdf_report
+PASSED tests/test_a1000.py::TestA1000::test_ticore_report
+PASSED tests/test_a1000.py::TestA1000::test_dynamic_report
+PASSED tests/test_a1000.py::TestA1000::test_wrong_dynamic_params
+PASSED tests/test_a1000.py::TestA1000::test_set_classification
+PASSED tests/test_a1000.py::TestA1000::test_user_tags
+PASSED tests/test_a1000.py::TestA1000::test_yara
+PASSED tests/test_a1000.py::TestA1000::test_enable_yara
+PASSED tests/test_a1000.py::TestA1000::test_start_yara_retro
+PASSED tests/test_a1000.py::TestA1000::test_yara_retro_status
+PASSED tests/test_a1000.py::TestA1000::test_wrong_operation
+PASSED tests/test_a1000.py::TestA1000::test_advanced_search
+PASSED tests/test_a1000.py::TestA1000::test_list_containers
+PASSED tests/test_a1000.py::TestA1000::test_domain_report
+PASSED tests/test_a1000.py::TestA1000::test_ip_to_domain
+PASSED tests/test_a1000.py::TestA1000::test_files_from_ip
+PASSED tests/test_a1000_scenarios.py::test_token_goes_to_the_appliance
+PASSED tests/test_a1000_scenarios.py::test_login_with_username_gets_a_token
+PASSED tests/test_a1000_scenarios.py::test_paging_stops_when_there_is_no_next_page
+PASSED tests/test_advanced.py::TestAdvancedActions::test_no_da_report
+PASSED tests/test_advanced.py::TestAdvancedActions::test_existing_da_field
+PASSED tests/test_fie.py::test_fie_object
+PASSED tests/test_fie.py::TestFIE::test_scan_using_path
+PASSED tests/test_fie.py::TestFIE::test_scan_using_file
+PASSED tests/test_fie.py::TestFIE::test_report_using_path
+PASSED tests/test_fie.py::TestFIE::test_report_using_file
+PASSED tests/test_helper.py::test_vars
+PASSED tests/test_helper.py::test_errors
+PASSED tests/test_helper.py::test_validate_hashes
+PASSED tests/test_ticloud.py::test_calculate_hash
+PASSED tests/test_ticloud.py::test_classifications
+PASSED tests/test_ticloud.py::test_platforms
+PASSED tests/test_ticloud.py::test_rha1_types
+PASSED tests/test_ticloud.py::test_ticloud_object
+PASSED tests/test_ticloud.py::test_hash_resolving
+PASSED tests/test_ticloud.py::TestFileReputation::test_wrong_input_hash
+PASSED tests/test_ticloud.py::TestFileReputation::test_request_single_hash
+PASSED tests/test_ticloud.py::TestFileReputation::test_request_multiple_hashes
+PASSED tests/test_ticloud.py::TestFileReputation::test_error_status_code
+PASSED tests/test_ticloud.py::TestFileReputationUserOverride::test_list_active
+PASSED tests/test_ticloud.py::TestFileReputationUserOverride::test_override
+PASSED tests/test_ticloud.py::TestNetworkReputationUserOverride::test_list_overrides
+PASSED tests/test_ticloud.py::TestNetworkReputationUserOverride::test_override
+PASSED tests/test_ticloud.py::TestAVScanners::test_wrong_input_hash
+PASSED tests/test_ticloud.py::TestAVScanners::test_single_hash
+PASSED tests/test_ticloud.py::TestFileAnalysis::test_wrong_input_hash
+PASSED tests/test_ticloud.py::TestFileAnalysis::test_bulk_query
+PASSED tests/test_ticloud.py::TestFileAnalysisNonMalicious::test_wrong_input_hash
+PASSED tests/test_ticloud.py::TestFileAnalysisNonMalicious::test_single_query
+PASSED tests/test_ticloud.py::TestRHA1FunctionalSimilarity::test_wrong_input_hash
+PASSED tests/test_ticloud.py::TestRHA1FunctionalSimilarity::test_single_query
+PASSED tests/test_ticloud.py::TestRHA1Analytics::test_wrong_input_hash
+PASSED tests/test_ticloud.py::TestRHA1Analytics::test_single_query
+PASSED tests/test_ticloud.py::TestURIStatistics::test_query
+PASSED tests/test_ticloud.py::TestURIIndex::test_wrong_input
+PASSED tests/test_ticloud.py::TestURIIndex::test_single_query
+PASSED tests/test_ticloud.py::TestAdvancedSearch::test_wrong_input
+PASSED tests/test_ticloud.py::TestAdvancedSearch::test_single_query
+PASSED tests/test_ticloud.py::TestFileDownload::test_status
+PASSED tests/test_ticloud.py::TestFileDownload::test_download
+PASSED tests/test_ticloud.py::TestURLThreatIntelligence::test_single_url_query
+PASSED tests/test_ticloud.py::TestURLThreatIntelligence::test_multiple_urls_queries
+PASSED tests/test_ticloud.py::TestAnalyzeURL::test_query
+PASSED tests/test_ticloud.py::TestDomainThreatIntelligence::test_single_domain_query
+PASSED tests/test_ticloud.py::TestDomainThreatIntelligence::test_multiple_domains_query
+PASSED tests/test_ticloud.py::TestIPThreatIntelligence::test_wrong_input
+PASSED tests/test_ticloud.py::TestIPThreatIntelligence::test_single_ip_query
+PASSED tests/test_ticloud.py::TestIPThreatIntelligence::test_multiple_ips_query
+PASSED tests/test_ticloud.py::TestFileUpload::test_upload_meta
+PASSED tests/test_ticloud.py::TestFileUpload::test_upload_file
+PASSED tests/test_ticloud.py::TestFileUpload::test_upload_meta_archive
+PASSED tests/test_ticloud.py::TestDeleteFile::test_query
+PASSED tests/test_ticloud.py::TestReanalyzeFile::test_query
+PASSED tests/test_ticloud.py::TestDataChangeSubscription::test_subscribe
+PASSED tests/test_ticloud.py::TestDataChangeSubscription::test_unsubscribe
+PASSED tests/test_ticloud.py::TestDataChangeSubscription::test_pull_from_feed
+PASSED tests/test_ticloud.py::TestDataChangeSubscription::test_continuous_data_change_feed
+PASSED tests/test_ticloud.py::TestDynamicAnalysis::test_detonate_file
+PASSED tests/test_ticloud.py::TestDynamicAnalysis::test_file_analysis_results
+PASSED tests/test_ticloud.py::TestDynamicAnalysis::test_url_analysis_results
+PASSED tests/test_ticloud.py::TestCertificateIndex::test_query
+PASSED tests/test_ticloud.py::TestRansomwareIndicators::test_query
+PASSED tests/test_ticloud.py::TestNewMalwareFilesFeed::test_pull
+PASSED tests/test_ticloud.py::TestNewMalwareURIFeed::test_pull
+PASSED tests/test_ticloud.py::TestImpHashSimilarity::test_imphash
+PASSED tests/test_ticloud.py::TestYARAHunting::test_yara
+PASSED tests/test_ticloud.py::TestYARAHunting::test_wrong_ruleset_text
+PASSED tests/test_ticloud.py::TestYARARetroHunting::test_enable_retro
+PASSED tests/test_ticloud.py::TestTAXIIFeed::test_get_objects_lite
+PASSED tests/test_ticloud.py::TestTAXIIFeed::test_get_objects_regular
+PASSED tests/test_ticloud.py::TestCustomerUsage::test_usage
+PASSED tests/test_ticloud.py::TestNetworkReputation::test_query
+PASSED tests/test_ticloud.py::TestVerticalFeedsStatistics::test_wrong_input
+PASSED tests/test_ticloud.py::TestVerticalFeedsStatistics::test_query
+PASSED tests/test_ticloud.py::TestVerticalFeedsSearch::test_wrong_input
+PASSED tests/test_ticloud.py::TestIocDataRetrieval::test_wrong_input
+PASSED tests/test_ticloud.py::TestIocDataRetrieval::test_summary
+PASSED tests/test_ticloud.py::TestIocDataRetrieval::test_latest
+PASSED tests/test_ticloud.py::TestIocDataRetrieval::test_latest_pagination
+PASSED tests/test_ticloud.py::TestIocDataRetrieval::test_timerange
+PASSED tests/test_ticloud.py::TestIocDataRetrieval::test_timerange_pagination
+PASSED tests/test_ticloud.py::TestCertificateAnalytics::test_query
+PASSED tests/test_ticloud.py::TestCertificateThumbprintSearch::test_wrong_input
+PASSED tests/test_ticloud.py::TestNewMalwarePlatformFiltered::test_query
+PASSED tests/test_ticloud.py::TestNewFilesFirstScan::test_wrong_input
+PASSED tests/test_ticloud.py::TestNewFilesFirstAndRescan::test_wrong_input
+PASSED tests/test_ticloud.py::TestFilesWithDetectionChanges::test_wrong_input
+PASSED tests/test_ticloud.py::TestMWPChangeEventsFeed::test_wrong_input
+PASSED tests/test_ticloud.py::TestCvesExploitedInTheWild::test_wrong_input
+PASSED tests/test_ticloud.py::TestNewExploitOrCveSamplesFoundInWildHourly::test_query
+PASSED tests/test_ticloud.py::TestNewExploitAndCveSamplesFoundInWildDaily::test_query
+PASSED tests/test_ticloud.py::TestNewWhitelistedFiles::test_wrong_input
+PASSED tests/test_ticloud.py::TestChangesWhitelistedFiles::test_wrong_input
+PASSED tests/test_ticloud.py::TestSupplyChainFeed::test_query
+PASSED tests/test_tiscale.py::test_tiscale_object
+PASSED tests/test_tiscale.py::TestTitaniumScale::test_sample_from_path
+PASSED tests/test_tiscale.py::TestTitaniumScale::test_sample_from_file
+PASSED tests/test_tiscale.py::TestTitaniumScale::test_get_results
+PASSED tests/test_tiscale.py::TestTitaniumScale::test_list_tasks
+PASSED tests/test_tiscale.py::TestTitaniumScale::test_task_info
+PASSED tests/test_tiscale.py::TestTitaniumScale::test_delete_task
+PASSED tests/test_tiscale.py::TestTitaniumScale::test_wrong_task_id
+PASSED tests/test_tiscale.py::TestTitaniumScale::test_delete_multiple
+PASSED tests/test_tiscale.py::TestTitaniumScale::test_yara_id
+FAILED tests/test_a1000_scenarios.py::test_failed_page_raises_an_error - Fail...
+FAILED tests/test_a1000_scenarios.py::test_token_stays_with_the_appliance - A...
+FAILED tests/test_a1000_scenarios.py::test_silent_appliance_does_not_hang_a_request
+FAILED tests/test_a1000_scenarios.py::test_silent_appliance_does_not_hang_login
+FAILED tests/test_a1000_scenarios.py::test_aggregated_repositories_is_one_list_of_repositories
+5 failed, 138 passed in 15.90s
