@@ -189,12 +189,12 @@ confirmed.
 ### Tests written for this analysis
 
 `tests/test_a1000_scenarios.py`: 3 pass (the token reaches the appliance, username login, paging
-stops at the last page) and 5 fail (the findings). `tests/fake_a1000.py` is the fake appliance.
+stops at the last page) and 5 fail (the findings). `tests/fake_a1000.py` is the mock appliance.
 `tests/conftest.py` imports `appmap.http` while recording, so outgoing requests are captured.
 
 ### About the tooling
 
-- **Recorded test classes.** `appmap.yml` records only the analysis tests and the fake, not all
+- **Recorded test classes.** `appmap.yml` records only the analysis tests and the mock, not all
   of `tests/`: appmap-python 4.0.0 fails on the `@classmethod setup_class` the existing test
   classes use (`'classmethod' object has no attribute '__code__'`).
 - **User-Agent under recording.** The SDK names the calling function in its `User-Agent` header.
