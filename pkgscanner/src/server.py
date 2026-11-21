@@ -15,9 +15,26 @@ OUTPUT_DIR = os.environ.get("RL_OUTPUT_DIR", "/output")
 
 
 def get_auth_args() -> list[str]:
+    """Credentials for rl-protect.
+
+    Preferred: a connection saved once with `rl-protect server connect`
+    (RL_CONNECTION_ID, plus RL_CONFIG_PATH when it is not the default file).
+    rl-protect then reads the token from its own configuration, and the token
+    never appears on a command line, where other programs on the machine can
+    read it. Without a saved connection, the token from RL_TOKEN is passed as
+    before.
+    """
+    connection_id = os.environ.get("RL_CONNECTION_ID")
+    if connection_id:
+        args = ["--connection-id", connection_id]
+        config_path = os.environ.get("RL_CONFIG_PATH")
+        if config_path:
+            args += ["--config-path", config_path]
+        return args
+
     token = os.environ.get("RL_TOKEN")
     if not token:
-        raise ValueError("RL_TOKEN environment variable not set")
+        raise ValueError("RL_TOKEN or RL_CONNECTION_ID environment variable not set")
 
     args = ["--rl-token", token]
 
@@ -32,6 +49,18 @@ def get_auth_args() -> list[str]:
             args += ["--rl-portal-group", group]
 
     return args
+
+
+def redact_secrets(text: str) -> str:
+    """Replace the token and the proxy password in text with "[redacted]".
+
+    Error text goes back to the AI agent, so it must never carry a secret.
+    """
+    for env in ("RL_TOKEN", "RL_PROXY_PASSWORD"):
+        secret = os.environ.get(env)
+        if secret:
+            text = text.replace(secret, "[redacted]")
+    return text
 
 
 def get_optional_args(*, profile_override: str | None = None) -> list[str]:

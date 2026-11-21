@@ -1,6 +1,7 @@
 import asyncio
 import json
 import logging
+import re
 import secrets
 import shutil
 import subprocess
@@ -14,20 +15,50 @@ from src.server import (
     get_auth_args,
     get_optional_args,
     mcp,
+    redact_secrets,
 )
 
 logger = logging.getLogger(__name__)
 
 
+_REPORT_NAME = re.compile(r"[A-Za-z0-9_-]{1,100}")
+
+
+def _check_report_name(name: str) -> str:
+    """The name becomes part of a file name in the reports folder, so only
+    letters, digits, "-" and "_" are accepted."""
+    if not _REPORT_NAME.fullmatch(name or ""):
+        raise ValueError(
+            f"report_name may contain only letters, digits, '-' and '_'. Got: {name!r}"
+        )
+    return name
+
+
 def _make_report_id(name: str) -> str:
     """Append a random suffix to the LLM-suggested name to avoid collisions."""
+    _check_report_name(name)
     suffix = secrets.token_hex(4)
     return f"{name}-{suffix}"
 
 
 def _normalize_purls(purls: str) -> str:
-    """Strip whitespace around commas in a PURL list (e.g. 'a, b' → 'a,b')."""
-    return ",".join(p.strip() for p in purls.split(","))
+    """Strip whitespace around commas in a PURL list (e.g. 'a, b' → 'a,b').
+
+    Every entry must be a package URL (starting with "pkg:"), so that nothing in
+    the list can reach rl-protect as one of its options.
+    """
+    entries = [p.strip() for p in purls.split(",")]
+    bad = [p for p in entries if not p.startswith("pkg:")]
+    if bad:
+        raise ValueError(f"Each entry must be a package URL starting with 'pkg:'. Got: {bad[0]!r}")
+    return ",".join(entries)
+
+
+def _check_manifest_path(manifest_path: str) -> str:
+    """A manifest path must not start with "-", or rl-protect reads it as an option."""
+    if manifest_path.startswith("-"):
+        raise ValueError(f"manifest_path must be a file path. Got: {manifest_path!r}")
+    return manifest_path
 
 
 def _split_csv(value: str | None) -> list[str]:
@@ -107,6 +138,7 @@ def _run_scan(
     `target` is passed verbatim to rl-protect — callers normalize as needed
     (PURL lists go through _normalize_purls; manifest paths are passed as-is).
     """
+    _check_report_name(report_name)
     with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as f:
         report_path = f.name
 
@@ -123,7 +155,11 @@ def _run_scan(
         if extra_args:
             cmd += extra_args
 
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=SCAN_TIMEOUT)  # noqa: S603
+        try:
+            result = subprocess.run(cmd, capture_output=True, text=True, timeout=SCAN_TIMEOUT)  # noqa: S603
+        except subprocess.TimeoutExpired:
+            # The exception's own message spells out the whole command line.
+            raise RuntimeError(f"rl-protect timed out after {SCAN_TIMEOUT} seconds") from None
         logger.debug("rl-protect stdout: %s", result.stdout)
         logger.debug("rl-protect stderr: %s", result.stderr)
 
@@ -133,7 +169,7 @@ def _run_scan(
         if not report_content.strip():
             raise RuntimeError(
                 f"rl-protect produced an empty report (exit code {result.returncode}). "
-                f"stderr: {result.stderr}"
+                f"stderr: {redact_secrets(result.stderr)}"
             )
 
         report = json.loads(report_content)
@@ -492,6 +528,6 @@ async def rl_protect_scan_manifest(
         target_abi=target_abi,
     )
     report, report_id = await asyncio.to_thread(
-        _run_scan, manifest_path, report_name=report_name, profile=profile, extra_args=extra_args,
+        _run_scan, _check_manifest_path(manifest_path), report_name=report_name, profile=profile, extra_args=extra_args,
     )
     return _format_result(report, report_id)

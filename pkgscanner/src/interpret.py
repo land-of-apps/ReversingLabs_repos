@@ -23,7 +23,10 @@ def _load_script(name: str):
 
 
 def _report_path(report_id: str) -> Path:
-    path = Path(REPORTS_DIR) / f"{report_id}.json"
+    reports_dir = Path(REPORTS_DIR).resolve()
+    path = (reports_dir / f"{report_id}.json").resolve()
+    if reports_dir not in path.parents:
+        raise ValueError(f"report_id must name a report in the reports folder. Got: {report_id!r}")
     if not path.exists():
         raise FileNotFoundError(
             f"Report '{report_id}' not found. Run rl_protect_scan() first — "

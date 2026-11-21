@@ -119,14 +119,25 @@ async def test_purl_cannot_become_a_scanner_option(argv_log):
         assert not any(a.startswith("--rl-portal-server=") for a in argv), argv
 
 
-async def test_token_is_not_on_the_command_line(argv_log):
+async def test_token_is_not_on_the_command_line(argv_log, monkeypatch):
     """Finding 4. Any program on the machine can read another process's
-    command line, so the access token should not be on it."""
+    command line, so the access token should not be on it.
+
+    rl-protect reads a token only from its command line or from a connection
+    saved with `rl-protect server connect`. The fix uses a saved connection
+    (RL_CONNECTION_ID); this test runs with one configured."""
+    monkeypatch.setenv("RL_CONNECTION_ID", "rl-mcp")
     await scanning.rl_protect_scan(PURL, report_name="argv")
     argvs = _logged_argv(argv_log)
     assert argvs, "the fake scanner was not called"
     for argv in argvs:
         assert FAKE_TOKEN not in argv
+
+
+async def test_scan_with_only_a_token_still_runs(argv_log):
+    """Without a saved connection, the token from RL_TOKEN is still accepted."""
+    await scanning.rl_protect_scan(PURL, report_name="token-only")
+    assert any("--rl-token" in argv for argv in _logged_argv(argv_log))
 
 
 async def test_timeout_message_does_not_reveal_token(monkeypatch):
