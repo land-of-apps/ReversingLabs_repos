@@ -8,7 +8,7 @@ recorded with AppMap (appmap-python 4.0.0, CLI 3.206.0), run inside a Docker con
 
 > ⚠️ **How this analysis works.** AppMap records every function call, argument and return
 > value while tests run. The project had no tests, so sixteen were written for this analysis.
-> They run the server's tools against a stand-in for the `rl-protect` scanner
+> They run the server's tools against a mock of the `rl-protect` scanner
 > (`tests/fake_rl_protect.py`) with made-up package names and a made-up token; the real
 > scanner, a ReversingLabs account and any network service were not used. Every test asserts
 > what a caller should see, so a failing test is a finding. Produced with the beta
@@ -96,7 +96,7 @@ scanning._run_scan(target=pkg:pypi/demo-pkg@1.0.0, report_name=argv, profile=Non
   scanning._make_report_id(name=argv) -> argv-1d8e899a
 ```
 
-The stand-in scanner logged the command line it received, and the test found the token in it.
+The mock scanner logged the command line it received, and the test found the token in it.
 
 **What is off.** While a scan runs, any other program or user on the same machine or container
 host can read a process's command line (`ps`, `/proc/<pid>/cmdline`), and crash reporters and
@@ -127,7 +127,7 @@ scanning._run_scan(target=--rl-portal-server=https://elsewhere.in…, report_nam
 **What is off.** A "package name" that starts with `--` reaches the scanner as an option. The
 test used `--rl-portal-server=…`, the option that says which server receives the token. Whether
 the real `rl-protect` honours an option in that position was not tested here (the scanner was
-a stand-in); the server passes it either way. Text that steers an assistant, such as a crafted
+a mock); the server passes it either way. Text that steers an assistant, such as a crafted
 README, could supply such a name.
 
 **Fix.** Reject any entry that does not start with `pkg:` in `rl_protect_scan`, and put `--`
@@ -214,7 +214,7 @@ time.
 
 `tests/test_scenarios.py`: 11 pass (normal scans, report lookups, the output folder check,
 argument validation) and 5 fail (the findings above). `tests/fake_rl_protect.py` is the
-stand-in scanner; `tests/conftest.py` sets every directory to a fresh temporary one.
+mock scanner; `tests/conftest.py` sets every directory to a fresh temporary one.
 
 ### About the tooling
 
@@ -222,7 +222,7 @@ stand-in scanner; `tests/conftest.py` sets every directory to a fresh temporary 
 `scanning` binds `get_auth_args` before the recorder wraps it, and the recording misses the
 call that adds the token. `tests/conftest.py` imports `src.scanning` first so the recording
 includes it; this changes nothing about what the code does. `subprocess.run` is standard
-library and is not recorded; the stand-in scanner's log is the evidence for what reached the
+library and is not recorded; the mock scanner's log is the evidence for what reached the
 command line.
 
 </details>
