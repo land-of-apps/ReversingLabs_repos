@@ -1,0 +1,8 @@
+name: reversinglabs-sdk-py3
+language: python
+appmap_dir: tmp/appmap
+packages:
+- path: ReversingLabs
+# Only the fresh-run tests: recording the older test
+# classes trips the agent on their @classmethod setup_class (appmap 4.0.0).
+- path: tests.test_fresh_run
