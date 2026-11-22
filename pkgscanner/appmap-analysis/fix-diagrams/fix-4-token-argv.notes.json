@@ -1,0 +1,58 @@
+{
+  "title": "After the fix: scans use a saved connection, not the key",
+  "subtitle": "AppMap recording of the finding's test, after the fix \u00b7 appmap-fix branch",
+  "pageTitle": "Access key fix",
+  "laneLabels": {
+    "test": {
+      "name": "AI agent",
+      "sub": "played by the test"
+    },
+    "src": {
+      "sub": "rl-mcp-community"
+    },
+    "package:src": {
+      "sub": "rl-mcp-community"
+    }
+  },
+  "hide": [
+    "_target_args",
+    "_normalize_purls",
+    "_worst_status",
+    "_worst_label",
+    "_format_result",
+    "_check_report_name",
+    "get_optional_args",
+    "_make_report_id"
+  ],
+  "steps": [
+    {
+      "at": "rl_protect_scan",
+      "heading": "1 \u00b7 The agent asks for a scan"
+    },
+    {
+      "at": "get_auth_args",
+      "heading": "2 \u00b7 Credentials for the scanner"
+    }
+  ],
+  "notes": [
+    {
+      "end": "get_auth_args",
+      "kind": "ok",
+      "mono": true,
+      "heading": "recorded return value",
+      "lines": [
+        "before: ['--rl-token', 'rlcmm-TEST-\u2026']",
+        "after:  ['--connection-id', 'rl-mcp']"
+      ]
+    },
+    {
+      "after": "_run_scan",
+      "plain": true,
+      "kind": "info",
+      "lines": [
+        "The key is saved once with rl-protect server connect;",
+        "without RL_CONNECTION_ID, RL_TOKEN still works as before"
+      ]
+    }
+  ]
+}

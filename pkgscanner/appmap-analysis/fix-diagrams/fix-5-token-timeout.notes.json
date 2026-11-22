@@ -1,0 +1,45 @@
+{
+  "title": "After the fix: a timeout message has no key in it",
+  "subtitle": "AppMap recording of the finding's test, after the fix \u00b7 appmap-fix branch",
+  "pageTitle": "Timeout fix",
+  "laneLabels": {
+    "test": {
+      "name": "AI agent",
+      "sub": "played by the test"
+    },
+    "src": {
+      "sub": "rl-mcp-community"
+    },
+    "package:src": {
+      "sub": "rl-mcp-community"
+    }
+  },
+  "hide": [
+    "_target_args",
+    "_normalize_purls",
+    "_check_report_name",
+    "get_optional_args"
+  ],
+  "steps": [
+    {
+      "at": "rl_protect_scan",
+      "heading": "1 \u00b7 The scanner takes too long"
+    },
+    {
+      "at": "raise:_run_scan",
+      "heading": "2 \u00b7 The agent receives the error"
+    }
+  ],
+  "notes": [
+    {
+      "end": "_run_scan",
+      "kind": "ok",
+      "mono": true,
+      "heading": "scanning.py, _run_scan",
+      "lines": [
+        "except subprocess.TimeoutExpired:",
+        "    raise RuntimeError(f\"rl-protect timed out after {SCAN_TIMEOUT} seconds\")"
+      ]
+    }
+  ]
+}

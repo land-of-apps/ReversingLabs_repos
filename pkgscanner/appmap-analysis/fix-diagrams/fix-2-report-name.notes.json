@@ -1,0 +1,53 @@
+{
+  "title": "After the fix: a report name can't point to another folder",
+  "subtitle": "AppMap recording of the finding's test, after the fix \u00b7 appmap-fix branch",
+  "pageTitle": "Report name fix",
+  "laneLabels": {
+    "test": {
+      "name": "AI agent",
+      "sub": "played by the test"
+    },
+    "src": {
+      "sub": "rl-mcp-community"
+    },
+    "package:src": {
+      "sub": "rl-mcp-community"
+    }
+  },
+  "hide": [
+    "_target_args",
+    "_normalize_purls",
+    "_worst_status",
+    "_worst_label"
+  ],
+  "steps": [
+    {
+      "at": "rl_protect_scan",
+      "heading": "1 \u00b7 The agent names the report ../escaped"
+    },
+    {
+      "at": "_run_scan",
+      "heading": "2 \u00b7 The name is checked first"
+    }
+  ],
+  "notes": [
+    {
+      "end": "_check_report_name",
+      "kind": "ok",
+      "mono": true,
+      "heading": "scanning.py, _check_report_name",
+      "lines": [
+        "_REPORT_NAME = re.compile(r\"[A-Za-z0-9_-]{1,100}\")",
+        "if not _REPORT_NAME.fullmatch(name): raise ValueError"
+      ]
+    },
+    {
+      "after": "raise:_run_scan",
+      "plain": true,
+      "kind": "ok",
+      "lines": [
+        "No scan runs and no file is saved"
+      ]
+    }
+  ]
+}

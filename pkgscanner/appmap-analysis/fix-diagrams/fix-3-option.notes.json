@@ -1,0 +1,44 @@
+{
+  "title": "After the fix: a package name can't become a scanner option",
+  "subtitle": "AppMap recording of the finding's test, after the fix \u00b7 appmap-fix branch",
+  "pageTitle": "Package name fix",
+  "laneLabels": {
+    "test": {
+      "name": "AI agent",
+      "sub": "played by the test"
+    },
+    "src": {
+      "sub": "rl-mcp-community"
+    },
+    "package:src": {
+      "sub": "rl-mcp-community"
+    }
+  },
+  "hide": [
+    "_target_args",
+    "_worst_status",
+    "_worst_label"
+  ],
+  "steps": [
+    {
+      "at": "rl_protect_scan",
+      "heading": "1 \u00b7 The agent sends --rl-portal-server=\u2026 as a package"
+    },
+    {
+      "at": "_normalize_purls",
+      "heading": "2 \u00b7 Only pkg: entries pass; rl-protect never starts"
+    }
+  ],
+  "notes": [
+    {
+      "end": "_normalize_purls",
+      "kind": "ok",
+      "mono": true,
+      "heading": "scanning.py, _normalize_purls",
+      "lines": [
+        "bad = [p for p in entries if not p.startswith(\"pkg:\")]",
+        "if bad: raise ValueError(...)"
+      ]
+    }
+  ]
+}
