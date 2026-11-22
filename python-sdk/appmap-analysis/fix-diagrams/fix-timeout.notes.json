@@ -1,0 +1,42 @@
+{
+  "title": "After the fix: a silent appliance times out",
+  "subtitle": "AppMap recording of the finding's test, after the fix (the caller's thread) \u00b7 appmap-fix branch",
+  "pageTitle": "Timeout fix",
+  "laneLabels": {
+    "test": {
+      "name": "caller",
+      "sub": "played by the test"
+    }
+  },
+  "hide": [
+    "_client",
+    "_update_headers"
+  ],
+  "steps": [
+    {
+      "at": "get_yara_repositories",
+      "heading": "1 \u00b7 The appliance accepts the request and never answers"
+    }
+  ],
+  "notes": [
+    {
+      "end": "__get_request",
+      "kind": "ok",
+      "mono": true,
+      "heading": "a1000.py, __get_request",
+      "lines": [
+        "return self._session.get(url=url, params=params,",
+        "    headers=self._headers, timeout=self._timeout)   # new",
+        "# A1000(timeout=60) by default; the test passes 2"
+      ]
+    },
+    {
+      "after": "get_yara_repositories",
+      "plain": true,
+      "kind": "ok",
+      "lines": [
+        "After 2 seconds the caller gets an error: Read timed out"
+      ]
+    }
+  ]
+}

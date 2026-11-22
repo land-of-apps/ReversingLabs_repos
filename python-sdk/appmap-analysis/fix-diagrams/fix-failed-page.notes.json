@@ -1,0 +1,43 @@
+{
+  "title": "After the fix: a failed page raises an error",
+  "subtitle": "AppMap recording of the finding's test, after the fix \u00b7 appmap-fix branch",
+  "pageTitle": "Failed page fix",
+  "laneLabels": {
+    "test": {
+      "name": "caller",
+      "sub": "played by the test"
+    }
+  },
+  "hide": [
+    "set",
+    "_client",
+    "do_GET",
+    "_update_headers",
+    "log_message",
+    "_record",
+    "_send",
+    "url (get)"
+  ],
+  "steps": [
+    {
+      "at": "get_yara_repositories_aggregated",
+      "heading": "1 \u00b7 Page 1 arrives and is checked"
+    },
+    {
+      "at": "__get_request#2",
+      "heading": "2 \u00b7 Page 2 comes back 503"
+    }
+  ],
+  "notes": [
+    {
+      "end": "__raise_on_error#2",
+      "kind": "ok",
+      "mono": true,
+      "heading": "a1000.py, the paging loop",
+      "lines": [
+        "response = self.__get_request(url=next_page_url)",
+        "self.__raise_on_error(response)   # new"
+      ]
+    }
+  ]
+}

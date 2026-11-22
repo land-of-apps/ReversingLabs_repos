@@ -1,0 +1,53 @@
+{
+  "title": "After the fix: the token stays with the appliance",
+  "subtitle": "AppMap recording of the finding's test, after the fix \u00b7 appmap-fix branch",
+  "pageTitle": "Next link fix",
+  "laneLabels": {
+    "test": {
+      "name": "caller",
+      "sub": "played by the test"
+    }
+  },
+  "hide": [
+    "set",
+    "_client",
+    "do_GET",
+    "_update_headers",
+    "log_message",
+    "_record",
+    "_send",
+    "url (get)",
+    "requests (get)"
+  ],
+  "steps": [
+    {
+      "at": "get_yara_repositories_aggregated",
+      "heading": "1 \u00b7 Page 1's next link names another server"
+    },
+    {
+      "at": "is_same_origin",
+      "heading": "2 \u00b7 The link is checked before it is followed"
+    }
+  ],
+  "notes": [
+    {
+      "end": "is_same_origin",
+      "kind": "ok",
+      "mono": true,
+      "heading": "recorded values",
+      "lines": [
+        "url      = http://127.0.0.1:33015/\u2026?page=2",
+        "base_url = http://127.0.0.1:46605",
+        "returns  False"
+      ]
+    },
+    {
+      "after": "is_same_origin",
+      "plain": true,
+      "kind": "ok",
+      "lines": [
+        "No request goes to the other server"
+      ]
+    }
+  ]
+}
