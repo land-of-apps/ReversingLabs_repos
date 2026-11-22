@@ -9,6 +9,8 @@ check what reached the scanner.
 Switches (environment variables):
   FAKE_RL_ARGV_LOG  file to append the received argv to, one JSON list per line
   FAKE_RL_SLEEP     seconds to wait before answering (to trigger the timeout)
+  FAKE_RL_CRASH     exit 1 without a report, echoing the command line to stderr
+  FAKE_RL_BADJSON   write a report that is not valid JSON
 """
 import json
 import os
@@ -25,6 +27,10 @@ def main(argv: list[str]) -> int:
     delay = float(os.environ.get("FAKE_RL_SLEEP", "0") or 0)
     if delay:
         time.sleep(delay)
+
+    if os.environ.get("FAKE_RL_CRASH"):
+        print("rl-protect: fatal error while running: " + " ".join(argv), file=sys.stderr)
+        return 1
 
     if "--save-report" not in argv:
         print("missing --save-report", file=sys.stderr)
@@ -53,7 +59,10 @@ def main(argv: list[str]) -> int:
         }
     }
     with open(report_path, "w", encoding="utf-8") as f:
-        json.dump(report, f)
+        if os.environ.get("FAKE_RL_BADJSON"):
+            f.write('{"analysis": {"report": ')
+        else:
+            json.dump(report, f)
     return 0
 
 
