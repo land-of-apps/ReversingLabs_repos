@@ -29,3 +29,8 @@ whether manifests must live under `/project` is a decision for the maintainers.
 | 3 | An agent that sent package names without `pkg:` (for example `npm/react`) now gets an error | Low: the tool's description already asks for PURLs | The error message says what is expected |
 | 4 | None expected: valid report IDs resolve inside the folder | Very low | — |
 | 5 | A report name with spaces or dots, which worked before, is now refused | Low to medium | The error lists the allowed characters; the tool's examples already use dashes |
+
+## Before and after, as AppMap recorded it
+
+Each fix's before graph, code change and after graph are side by side in
+[`before-after/BEFORE-AFTER.md`](before-after/BEFORE-AFTER.md).

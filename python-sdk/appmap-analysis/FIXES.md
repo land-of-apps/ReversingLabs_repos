@@ -31,3 +31,8 @@ limit is set. The existing `test_a1000.py` tests now expect `timeout=60` on sess
 | 3, 4 | A legitimately slow request (a large report) longer than 60 seconds now times out | Medium for some endpoints | `timeout` is a constructor argument: pass a larger number, a `(connect, read)` pair, or `None` for the old behaviour |
 | 5 | A caller that expected a list of pages now receives a flat list | Medium if anyone depends on the old shape | Matches the other aggregated methods and the docstring ("list of results") |
 | Portal headers | None expected | Very low | — |
+
+## Before and after, as AppMap recorded it
+
+Each fix's before graph, code change and after graph are side by side in
+[`before-after/BEFORE-AFTER.md`](before-after/BEFORE-AFTER.md).
