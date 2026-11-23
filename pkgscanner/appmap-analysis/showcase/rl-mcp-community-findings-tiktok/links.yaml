@@ -1,0 +1,9 @@
+# Link slots: each still picture and the interactive diagram it should open.
+# The interactive files are self-contained HTML, in interactive/.
+# Fill in `url` once a file is hosted. Nothing is hosted yet.
+report-id:      { asset: assets/1-report-id-read.png,      interactive: interactive/1-report-id-read.html,      url: "" }
+report-name:    { asset: assets/2-report-name-write.png,   interactive: interactive/2-report-name-write.html,   url: "" }
+option:         { asset: assets/3-option-injection.png,    interactive: interactive/3-option-injection.html,    url: "" }
+token-argv:     { asset: assets/4-token-argv.png,          interactive: interactive/4-token-argv.html,          url: "" }
+token-timeout:  { asset: assets/5-token-in-timeout.png,    interactive: interactive/5-token-in-timeout.html,    url: "" }
+what-works:     { asset: assets/6-output-path-check.png,   interactive: interactive/6-output-path-check.html,   url: "" }

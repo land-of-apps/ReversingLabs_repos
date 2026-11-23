@@ -1,0 +1,14 @@
+# Each picture in this showcase and the interactive diagram it should open.
+# 'local' is relative to this folder. Fill in 'hosted' once the diagram is published somewhere.
+failed-page:
+  asset: assets/finding-failed-page.png
+  local: ../../diagrams/interactive/2-failed-page-dropped.html
+  hosted: ""
+token:
+  asset: assets/finding-token.png
+  local: ../../diagrams/interactive/3-token-to-next-link-host.html
+  hosted: ""
+timeout:
+  asset: assets/finding-timeout.png
+  local: ../../diagrams/interactive/1-no-timeout.html
+  hosted: ""

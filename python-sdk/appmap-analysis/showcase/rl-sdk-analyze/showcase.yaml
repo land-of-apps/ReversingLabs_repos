@@ -1,0 +1,282 @@
+meta:
+  title: The ReversingLabs Python SDK, as it ran
+  description: "AppMap ran the ReversingLabs Python SDK's tests, recorded a trace of each one, and found five places where the A1000 client behaves differently from what a caller would expect. Each finding has its trace, a diagram and a failing test."
+  notes: "For ReversingLabs engineers and Forgepoint. Shape and pacing follow Kevin's appmap-analyze explainer (Nov 19): title, why, target, new tests, traces, failing tests, three findings, report and close. Colors are ReversingLabs' own (theme.yaml); the AppMap mark is stamped on every picture and graphic. Captions are written to be spoken: they are the voiceover script (see voiceover.md), and viewers can turn the voice off and read them. The three finding pictures are the appmap-diagram skill's real output, re-colored by tools/brand_stills.py; each one links to its interactive diagram (links.yaml). The traces come from tests against a fake A1000 on the same machine, not a real appliance."
+  loop: true
+  view: embed
+  captionStyle: chip
+  embedCaptions: true
+  soundtrack:
+    src: rl-sdk-analyze-voiceover
+    sync: true
+publish:
+  youtube43:
+    title: AppMap on the ReversingLabs Python SDK
+  caption: "AppMap ran the ReversingLabs Python SDK's tests, traced each one, and found five behaviors worth fixing in the A1000 client, each with its trace, a diagram and a failing test."
+
+scenes:
+- id: intro
+  theme: statement
+  eyebrow: AppMap runtime analysis
+  title: The ReversingLabs Python SDK, as it ran
+  captions:
+  - text: We recorded the ReversingLabs Python SDK with AppMap while its tests ran.
+    durationMs: 6050
+  media:
+    kind: image
+    asset: appmap-mark
+    alt: "AppMap logo: a white A on a pink circle"
+    frame: mark
+
+  durationMs: 6050
+- id: why
+  theme: console
+  eyebrow: Why run the code
+  title: Running code shows what reading it can't
+  note: "Graphic read-vs-run.tsx: the right panel comes in at 2.5 s."
+  captions:
+  - text: Reading code says what could happen.
+    durationMs: 2850
+  - text: Running it shows what did.
+    durationMs: 2525
+  media:
+    kind: graphic
+    graphic: read-vs-run
+    alt: "Two panels: reading the paging loop leaves the outcome unclear; running it with AppMap shows page 1 checked, page 2 failing unchecked, and 3 repositories returned with no error"
+    frame: full
+
+  durationMs: 5375
+- id: target
+  theme: console
+  eyebrow: What we looked at
+  title: The A1000 client
+  note: "Graphic a1000-client.tsx: the appliance comes in at 2 s. Explains the bespoke name A1000."
+  captions:
+  - text: The SDK talks to the A1000, ReversingLabs' malware analysis appliance.
+    durationMs: 6375
+  media:
+    kind: graphic
+    graphic: a1000-client
+    alt: "Your script calls the Python SDK's A1000 client, which sends requests with your login token to the A1000 malware analysis appliance"
+    frame: full
+
+  durationMs: 6375
+- id: tests
+  theme: console
+  eyebrow: Step 1
+  title: Eight new tests for untested paths
+  note: "Graphic scenario-tests.tsx: the mock A1000 comes in at 2 s."
+  captions:
+  - text: We added eight tests against a mock A1000.
+    durationMs: 3800
+  - text: We ran a local copy in our own Docker. No live service was touched.
+    durationMs: 5300
+  media:
+    kind: graphic
+    graphic: scenario-tests
+    alt: "Eight new tests, such as a page fails and the appliance goes silent, all talking to a mock A1000 on the same machine"
+    frame: full
+
+  durationMs: 9100
+- id: traces
+  theme: console
+  eyebrow: Step 2
+  title: Every test run becomes a trace
+  note: "Graphic every-test-traced.tsx: trace rows come in from 1.5 s."
+  captions:
+  - text: "Each test was recorded as a trace: every call, request and value."
+    durationMs: 5200
+  media:
+    kind: graphic
+    graphic: every-test-traced
+    alt: "143 tests run, 142 AppMap traces; one trace lists the call, the requests, the error check and the value returned"
+    frame: full
+
+  durationMs: 5200
+- id: failing
+  theme: console
+  eyebrow: Step 3
+  title: Five tests point to findings
+  note: "Graphic failing-tests.tsx: the five rows come in from 1.5 s."
+  captions:
+  - text: Five of the new tests didn't pass. Each trace shows what happened.
+    durationMs: 4750
+  media:
+    kind: graphic
+    graphic: failing-tests
+    alt: "138 tests pass and 5 fail; the five failures are listed as findings"
+    frame: full
+
+  durationMs: 4750
+- id: failed-page
+  theme: console
+  eyebrow: Finding · a failed page
+  title: A failed page returns a shorter list
+  note: "Picture links to ../../diagrams/interactive/2-failed-page-dropped.html (links.yaml)."
+  captions:
+  - text: When page two fails, the result is a shorter list, with no error raised.
+    durationMs: 5325
+  media:
+    kind: image
+    asset: finding-failed-page
+    alt: "Diagram: page 1 returns 200 and is checked; page 2 returns 503 and is not checked; the method returns three repositories and an empty page, with no error"
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+
+  durationMs: 5325
+- id: failed-page-fix
+  theme: console
+  eyebrow: Fix · a failed page
+  title: Check every page for an error
+  captions:
+  - text: The fix checks every page for an error, not only the first.
+    durationMs: 4325
+  media:
+    kind: image
+    asset: diff-failed-page
+    alt: 'Code change: Check every page for an error'
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+  durationMs: 4325
+- id: failed-page-after
+  theme: console
+  eyebrow: After the fix · a failed page
+  title: A failed page raises an error
+  captions:
+  - text: After the fix, a failed second page raises an error instead of returning a shorter list.
+    durationMs: 6450
+  - text: Accept this fix?
+    durationMs: 2225
+  media:
+    kind: image
+    asset: fix-failed-page
+    alt: 'AppMap trace after the fix: A failed page raises an error'
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+  durationMs: 8675
+- id: token
+  theme: console
+  eyebrow: Finding · the login token
+  title: The token follows the next-page link
+  note: "Picture links to ../../diagrams/interactive/3-token-to-next-link-host.html (links.yaml)."
+  captions:
+  - text: The login token is sent to whichever server the next-page link names.
+    durationMs: 5175
+  media:
+    kind: image
+    asset: finding-token
+    alt: "Diagram: page 1 says the next page is on another server; the SDK sends the second request there with the same Authorization header"
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+
+  durationMs: 5175
+- id: token-fix
+  theme: console
+  eyebrow: Fix · the login token
+  title: Follow next-page links on the same server only
+  captions:
+  - text: The fix follows a next-page link only on the appliance the client was created for.
+    durationMs: 5925
+  media:
+    kind: image
+    asset: diff-token
+    alt: 'Code change: Follow next-page links on the same server only'
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+  durationMs: 5925
+- id: token-after
+  theme: console
+  eyebrow: After the fix · the login token
+  title: The token stays with the appliance
+  captions:
+  - text: After the fix, a link to another server is refused, and the token goes nowhere else.
+    durationMs: 6300
+  - text: Accept this fix?
+    durationMs: 2225
+  media:
+    kind: image
+    asset: fix-token
+    alt: 'AppMap trace after the fix: The token stays with the appliance'
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+  durationMs: 8525
+- id: timeout
+  theme: console
+  eyebrow: Finding · no time limit
+  title: Requests have no time limit
+  note: "Picture links to ../../diagrams/interactive/1-no-timeout.html (links.yaml)."
+  captions:
+  - text: Requests have no time limit, so an appliance that stops responding can leave the caller waiting.
+    durationMs: 6675
+  media:
+    kind: image
+    asset: finding-timeout
+    alt: "Diagram: the classification request waits 3.00 seconds for a silent appliance; no request in the SDK sets a timeout"
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+
+  durationMs: 6675
+- id: timeout-fix
+  theme: console
+  eyebrow: Fix · no time limit
+  title: A time limit on every request
+  captions:
+  - text: 'The fix adds a time limit to every request and to the login: sixty seconds by default.'
+    durationMs: 6675
+  media:
+    kind: image
+    asset: diff-timeout
+    alt: 'Code change: A time limit on every request'
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+  durationMs: 6675
+- id: timeout-after
+  theme: console
+  eyebrow: After the fix · no time limit
+  title: A silent appliance times out
+  captions:
+  - text: After the fix, a silent appliance ends in a timeout error. This test set the limit to two seconds.
+    durationMs: 7100
+  - text: Accept this fix?
+    durationMs: 2225
+  media:
+    kind: image
+    asset: fix-timeout
+    alt: 'AppMap trace after the fix: A silent appliance times out'
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+  durationMs: 9325
+- id: outro
+  theme: console
+  eyebrow: Review
+  title: Three fixes, ready to review
+  note: "Graphic report-close.tsx: the install line comes in at 2.5 s."
+  captions:
+  - text: Every fix is on the appmap-fix branch, with the tests that show it works.
+    durationMs: 5250
+  - text: Which fixes would you like to accept?
+    durationMs: 2975
+  media:
+    kind: image
+    asset: appmap-mark
+    alt: 'AppMap logo: a white A on a pink circle'
+    frame: mark
+  durationMs: 8225

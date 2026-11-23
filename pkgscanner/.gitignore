@@ -142,3 +142,4 @@ output/
 
 # AppMap
 tmp/appmap/
+.venvs/

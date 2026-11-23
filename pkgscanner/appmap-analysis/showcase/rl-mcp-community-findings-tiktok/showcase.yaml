@@ -1,0 +1,172 @@
+meta:
+  title: rl-mcp-community, as it ran (TikTok)
+  description: "AppMap traced ReversingLabs' open source MCP server for package checks. Five tests fail on real behavior: two file paths, one scanner option, and an access token that leaks twice. Each finding is shown as one AppMap trace."
+  notes: "For ReversingLabs engineers. Made for the 4:3 embed, under a minute, in ReversingLabs colors with the AppMap logo on every picture. The captions are also the voiceover script: each one makes sense heard alone, so the sound can be on or off. The scanner was a local stand-in with made-up package names; the real one needs an account. Each diagram picture has an interactive version in interactive/, named the same. links.yaml holds the link slot for each one, to fill in once the files are hosted."
+  loop: true
+  view: embed
+  captionStyle: chip
+  embedCaptions: true
+  soundtrack:
+    src: rl-mcp-community-findings-tiktok-voiceover
+    sync: true
+publish:
+  youtube43:
+    title: rl-mcp-community, traced with AppMap
+  caption: "AppMap traced ReversingLabs' MCP server for package checks. Five findings, each shown as one trace, with a test and a fix."
+
+scenes:
+- id: intro
+  theme: statement
+  eyebrow: ReversingLabs · rl-mcp-community
+  title: rl-mcp-community, as it ran
+  captions:
+  - text: We recorded every call in ReversingLabs' package-check server for AI agents.
+    durationMs: 5500
+  - text: We ran a local copy in our own Docker. No live service was touched.
+    durationMs: 4875
+  media:
+    kind: image
+    asset: appmap-mark
+    alt: "AppMap logo: a white A on a pink circle"
+    frame: mark
+
+  durationMs: 10375
+- id: token-argv
+  theme: console
+  eyebrow: Finding 4
+  title: The access key is on the command line
+  note: "Interactive version: interactive/4-token-argv.html (link slot in links.yaml). The token shown is a test value."
+  captions:
+  - text: The access key is passed on the scanner's command line, where other programs on the machine can see it.
+    durationMs: 6350
+  media:
+    kind: image
+    asset: 4-token-argv
+    alt: "One AppMap trace: get_auth_args returns --rl-token with a test token, which goes on the command line"
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+
+  durationMs: 6350
+- id: token-timeout
+  theme: console
+  eyebrow: Finding 5
+  title: A timeout message includes the key
+  note: "Interactive version: interactive/5-token-in-timeout.html (link slot in links.yaml)."
+  captions:
+  - text: When a scan times out, the error message sent to the AI agent includes that key.
+    durationMs: 5575
+  media:
+    kind: image
+    asset: 5-token-in-timeout
+    alt: "One AppMap trace: _run_scan times out and the error text sent to the agent includes the token"
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+
+  durationMs: 5575
+- id: token-timeout-fix
+  theme: console
+  eyebrow: Fix · timeout message
+  title: Report a timeout without the command line
+  captions:
+  - text: The fix reports a timeout without the command line.
+    durationMs: 3700
+  media:
+    kind: image
+    asset: diff-5-token-timeout
+    alt: 'Code change: Report a timeout without the command line'
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+  durationMs: 3700
+- id: token-timeout-after
+  theme: console
+  eyebrow: After the fix · timeout message
+  title: The message has no key
+  captions:
+  - text: After the fix, the agent hears only that the scan timed out.
+    durationMs: 4425
+  - text: Accept this fix?
+    durationMs: 2125
+  media:
+    kind: image
+    asset: fix-5-token-timeout
+    alt: 'AppMap trace after the fix: The message has no key'
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+  durationMs: 6550
+- id: report-id
+  theme: console
+  eyebrow: Finding 1
+  title: A report ID can reach other folders
+  note: "Interactive version: interactive/1-report-id-read.html (link slot in links.yaml)."
+  captions:
+  - text: A report ID is turned into a file path, so it can reach files in other folders.
+    durationMs: 5575
+  media:
+    kind: image
+    asset: 1-report-id-read
+    alt: "One AppMap trace: the agent asks for report ../outside/private, _report_path turns it into a path, and a file outside the folder is read"
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+
+  durationMs: 5575
+- id: report-name
+  theme: console
+  eyebrow: Finding 2
+  title: A report name can save files elsewhere
+  note: "Interactive version: interactive/2-report-name-write.html (link slot in links.yaml)."
+  captions:
+  - text: A report name can point one folder up, and the file is saved there.
+    durationMs: 4650
+  media:
+    kind: image
+    asset: 2-report-name-write
+    alt: "One AppMap trace: the report name ../escaped becomes the file name ../escaped-66e09ed2 and is copied with no check"
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+
+  durationMs: 4650
+- id: option
+  theme: console
+  eyebrow: Finding 3
+  title: A package name can pass an option to the scanner
+  note: "Interactive version: interactive/3-option-injection.html (link slot in links.yaml). rl-protect is ReversingLabs' scanner program."
+  captions:
+  - text: A package name can carry an option through to rl-protect, the scanner, which applies it.
+    durationMs: 5950
+  media:
+    kind: image
+    asset: 3-option-injection
+    alt: "One AppMap trace: the package name --help passes through unchanged and reaches rl-protect as an option"
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+
+  durationMs: 5950
+- id: outro
+  theme: statement
+  eyebrow: Review
+  title: Five fixes, ready to review
+  captions:
+  - text: The other fixes are on the appmap-fix branch too, with their tests.
+    durationMs: 4550
+  - text: Which fixes would you like to accept?
+    durationMs: 2825
+  media:
+    kind: image
+    asset: appmap-mark
+    alt: "AppMap logo: a white A on a pink circle"
+    frame: mark
+  durationMs: 7375

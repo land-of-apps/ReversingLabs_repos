@@ -1,0 +1,347 @@
+meta:
+  title: rl-mcp-community, as it ran
+  description: "AppMap traced ReversingLabs' open source MCP server for package checks. Five tests fail on real behavior: two file paths, one scanner option, and an access token that leaks twice. Each finding is shown as one AppMap trace."
+  notes: "For ReversingLabs engineers. Made for the 4:3 embed, under a minute, in ReversingLabs colors with the AppMap logo on every picture. The captions are also the voiceover script: each one makes sense heard alone, so the sound can be on or off. The scanner was a local stand-in with made-up package names; the real one needs an account. Each diagram picture has an interactive version in interactive/, named the same. links.yaml holds the link slot for each one, to fill in once the files are hosted."
+  loop: true
+  view: embed
+  captionStyle: chip
+  embedCaptions: true
+  soundtrack:
+    src: rl-mcp-community-findings-voiceover
+    sync: true
+publish:
+  youtube43:
+    title: rl-mcp-community, traced with AppMap
+  caption: "AppMap traced ReversingLabs' MCP server for package checks. Five findings, each shown as one trace, with a test and a fix."
+
+scenes:
+- id: intro
+  theme: statement
+  eyebrow: ReversingLabs · rl-mcp-community
+  title: rl-mcp-community, as it ran
+  captions:
+  - text: We recorded every call in ReversingLabs' package-check server for AI agents.
+    durationMs: 5750
+  - text: We ran a local copy in our own Docker. No live service was touched.
+    durationMs: 5300
+  media:
+    kind: image
+    asset: appmap-mark
+    alt: "AppMap logo: a white A on a pink circle"
+    frame: mark
+
+  durationMs: 11050
+- id: read-vs-run
+  theme: console
+  eyebrow: Read it, then run it
+  title: Running it shows what reading can't
+  note: "Graphic read-vs-run.tsx: the right card comes in at 2.5 s."
+  captions:
+  - text: Read through, the code looks sound.
+    durationMs: 2950
+  - text: Run with new tests, five of sixteen didn't pass.
+    durationMs: 4025
+  media:
+    kind: graphic
+    graphic: read-vs-run
+    alt: "Two cards: reading the code looks fine; running it with AppMap traces, 5 of 16 tests fail"
+    frame: full
+
+  durationMs: 6975
+- id: report-id
+  theme: console
+  eyebrow: Finding 1
+  title: A report ID can reach other folders
+  note: "Interactive version: interactive/1-report-id-read.html (link slot in links.yaml)."
+  captions:
+  - text: A report ID is turned into a file path, so it can reach files in other folders.
+    durationMs: 6125
+  media:
+    kind: image
+    asset: 1-report-id-read
+    alt: "One AppMap trace: the agent asks for report ../outside/private, _report_path turns it into a path, and a file outside the folder is read"
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+
+  durationMs: 6125
+- id: report-id-fix
+  theme: console
+  eyebrow: Fix · report ID
+  title: Keep the report path in the reports folder
+  captions:
+  - text: The fix resolves the path and keeps it inside the reports folder.
+    durationMs: 4825
+  media:
+    kind: image
+    asset: diff-1-report-id
+    alt: 'Code change: Keep the report path in the reports folder'
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+  durationMs: 4825
+- id: report-id-after
+  theme: console
+  eyebrow: After the fix · report ID
+  title: The request is refused
+  captions:
+  - text: After the fix, the same request is refused, and no file outside the folder is read.
+    durationMs: 6300
+  - text: Accept this fix?
+    durationMs: 2225
+  media:
+    kind: image
+    asset: fix-1-report-id
+    alt: 'AppMap trace after the fix: The request is refused'
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+  durationMs: 8525
+- id: report-name
+  theme: console
+  eyebrow: Finding 2
+  title: A report name can save files elsewhere
+  note: "Interactive version: interactive/2-report-name-write.html (link slot in links.yaml)."
+  captions:
+  - text: A report name can point one folder up, and the file is saved there.
+    durationMs: 4875
+  media:
+    kind: image
+    asset: 2-report-name-write
+    alt: "One AppMap trace: the report name ../escaped becomes the file name ../escaped-66e09ed2 and is copied with no check"
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+
+  durationMs: 4875
+- id: report-name-fix
+  theme: console
+  eyebrow: Fix · report name
+  title: Allow only simple report names
+  captions:
+  - text: The fix allows only letters, digits, dashes and underscores in a report name.
+    durationMs: 5875
+  media:
+    kind: image
+    asset: diff-2-report-name
+    alt: 'Code change: Allow only simple report names'
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+  durationMs: 5875
+- id: report-name-after
+  theme: console
+  eyebrow: After the fix · report name
+  title: The name is checked first
+  captions:
+  - text: After the fix, the name is checked before the scan, and nothing is saved.
+    durationMs: 5050
+  - text: Accept this fix?
+    durationMs: 2225
+  media:
+    kind: image
+    asset: fix-2-report-name
+    alt: 'AppMap trace after the fix: The name is checked first'
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+  durationMs: 7275
+- id: option
+  theme: console
+  eyebrow: Finding 3
+  title: A package name can pass an option to the scanner
+  note: "Interactive version: interactive/3-option-injection.html (link slot in links.yaml). rl-protect is ReversingLabs' scanner program."
+  captions:
+  - text: A package name can carry an option through to rl-protect, the scanner, which applies it.
+    durationMs: 6300
+  media:
+    kind: image
+    asset: 3-option-injection
+    alt: "One AppMap trace: the package name --help passes through unchanged and reaches rl-protect as an option"
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+
+  durationMs: 6300
+- id: option-fix
+  theme: console
+  eyebrow: Fix · package name
+  title: Accept only package URLs
+  captions:
+  - text: The fix accepts only package URLs, the entries that start with p k g colon.
+    durationMs: 6175
+  media:
+    kind: image
+    asset: diff-3-option
+    alt: 'Code change: Accept only package URLs'
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+  durationMs: 6175
+- id: option-after
+  theme: console
+  eyebrow: After the fix · package name
+  title: The scanner never starts
+  captions:
+  - text: After the fix, the scanner never starts, so no option reaches it.
+    durationMs: 4775
+  - text: Accept this fix?
+    durationMs: 2225
+  media:
+    kind: image
+    asset: fix-3-option
+    alt: 'AppMap trace after the fix: The scanner never starts'
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+  durationMs: 7000
+- id: token-argv
+  theme: console
+  eyebrow: Finding 4
+  title: The access key is on the command line
+  note: "Interactive version: interactive/4-token-argv.html (link slot in links.yaml). The token shown is a test value."
+  captions:
+  - text: The access key is passed on the scanner's command line, where other programs on the machine can see it.
+    durationMs: 6575
+  media:
+    kind: image
+    asset: 4-token-argv
+    alt: "One AppMap trace: get_auth_args returns --rl-token with a test token, which goes on the command line"
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+
+  durationMs: 6575
+- id: token-argv-fix
+  theme: console
+  eyebrow: Fix · access key
+  title: Scan with a saved connection
+  captions:
+  - text: The fix scans with a connection saved once with R L protect, instead of passing the key on every scan.
+    durationMs: 7350
+  media:
+    kind: image
+    asset: diff-4-token-argv
+    alt: 'Code change: Scan with a saved connection'
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+  durationMs: 7350
+- id: token-argv-after
+  theme: console
+  eyebrow: After the fix · access key
+  title: The key is off the command line
+  captions:
+  - text: After the fix, the command line names the saved connection, not the key.
+    durationMs: 5275
+  - text: Setups with only the key still work as before.
+    durationMs: 3625
+  - text: Accept this fix?
+    durationMs: 2225
+  media:
+    kind: image
+    asset: fix-4-token-argv
+    alt: 'AppMap trace after the fix: The key is off the command line'
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+  durationMs: 11125
+- id: token-timeout
+  theme: console
+  eyebrow: Finding 5
+  title: A timeout message includes the key
+  note: "Interactive version: interactive/5-token-in-timeout.html (link slot in links.yaml)."
+  captions:
+  - text: When a scan times out, the error message sent to the AI agent includes that key.
+    durationMs: 5825
+  media:
+    kind: image
+    asset: 5-token-in-timeout
+    alt: "One AppMap trace: _run_scan times out and the error text sent to the agent includes the token"
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+
+  durationMs: 5825
+- id: token-timeout-fix
+  theme: console
+  eyebrow: Fix · timeout message
+  title: Report a timeout without the command line
+  captions:
+  - text: The fix reports a timeout without the command line.
+    durationMs: 3875
+  media:
+    kind: image
+    asset: diff-5-token-timeout
+    alt: 'Code change: Report a timeout without the command line'
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+  durationMs: 3875
+- id: token-timeout-after
+  theme: console
+  eyebrow: After the fix · timeout message
+  title: The message has no key
+  captions:
+  - text: After the fix, the agent hears only that the scan timed out.
+    durationMs: 4600
+  - text: Accept this fix?
+    durationMs: 2225
+  media:
+    kind: image
+    asset: fix-5-token-timeout
+    alt: 'AppMap trace after the fix: The message has no key'
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+  durationMs: 6825
+- id: what-works
+  theme: console
+  eyebrow: What already works
+  title: One path is checked the right way
+  note: "Interactive version: interactive/6-output-path-check.html (link slot in links.yaml)."
+  captions:
+  - text: Where a finished report is written is already checked correctly.
+    durationMs: 4325
+  - text: The same check would cover two of the findings.
+    durationMs: 3325
+  media:
+    kind: image
+    asset: 6-output-path-check
+    alt: "One AppMap trace: _validate_output_path resolves ../../escape.md and refuses it"
+    frame: full
+    fit: contain
+    align: top
+    motion: still
+
+  durationMs: 7650
+- id: outro
+  theme: statement
+  eyebrow: Review
+  title: Five fixes, ready to review
+  captions:
+  - text: Every fix is on the appmap-fix branch, with the tests that show it works.
+    durationMs: 5250
+  - text: Which fixes would you like to accept?
+    durationMs: 2975
+  media:
+    kind: image
+    asset: appmap-mark
+    alt: "AppMap logo: a white A on a pink circle"
+    frame: mark
+  durationMs: 8225
